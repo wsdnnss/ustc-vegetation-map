@@ -506,6 +506,14 @@ function groupTitle(group) {
     : group.points[0].species.nameCn
 }
 
+/**
+ * 永久标签只显示主物种名：物种数量已由标记圆圈内的数字表达。
+ * 若标签写「香樟 等 10 种」，相邻 30 m 的两个位置标签会互相遮挡。
+ */
+function groupLabel(group) {
+  return group.points[0].species.nameCn
+}
+
 /** 合并后的位置可能包含多个地名写法（如「中区景观水池」「中区景观水池（西岸）」） */
 function groupLocations(group) {
   return [...new Set(group.points.map((p) => p.location).filter(Boolean))].join(' / ')
@@ -607,9 +615,10 @@ function renderMarkers() {
       })
     }
     // 放大到 18 级起显示物种名称（显隐由地图容器上的 .show-labels 控制）
-    marker.bindTooltip(title, {
+    // direction: 'auto' 让标签在地图右半边自动翻到左侧，避免被地图边缘裁切
+    marker.bindTooltip(groupLabel(group), {
       permanent: true,
-      direction: 'right',
+      direction: 'auto',
       offset: multi ? [14, 0] : [7, 0],
       className: 'marker-label',
       opacity: 1

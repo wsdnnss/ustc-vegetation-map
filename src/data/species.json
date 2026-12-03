@@ -7,14 +7,14 @@
     "maxZoom": 18,
     "bounds": { "south": 31.8358, "west": 117.2582, "north": 31.8422, "east": 117.2664 },
     "note": "物种分两类：status=已记录 表示有校园分布点位；status=待核实 表示按合肥（华东）地区常见种列入的候选，尚未在校园内定位，需实地确认。坐标准确性以实地调查为准。",
-    "dataNotice": "数据分级：已记录=有校园点位，目前为演示用示例坐标（约 ±50 m，未实测）；待核实=按公开资料整理的候选清单，尚未在校园内定位。可在点位中补充 source=实地调查 与 coordAccuracy 以升级为实测数据。",
+    "dataNotice": "数据分级：已记录=有校园点位，其中 26 个点来自中区太阳系 11 块实地调查（source=实地调查，坐标取所属地块中心），其余仍为演示用示例坐标（约 ±50 m，未实测）；待核实=按公开资料整理的候选清单，尚未在校园内定位。点位详情会标注具体精度。",
     "reference": {
       "title": "中国科学技术大学校园植物图鉴",
       "authors": "钱栎屾、邱燕宁 著（指导：沈显生）",
       "publisher": "中国科学技术大学出版社",
       "note": "本书收录中国科大校园常见且有鉴赏价值的植物 229 种，附识别特征、分布情况与学名来源。本项目物种库规模（229 种）与「识别特征 / 学名来源」字段体例即参照该书；因未获得书内原文名录，本项目数据为公开资料整理，不代表该书内容。"
     },
-    "updatedAt": "2026-10-16"
+    "updatedAt": "2026-12-03"
   },
   "species": [
     {
@@ -36,7 +36,10 @@
       "points": [
         { "lat": 31.8418, "lng": 117.2624, "location": "中区北门主干道" },
         { "lat": 31.839, "lng": 117.2626, "location": "中区中心广场" },
-        { "lat": 31.8398, "lng": 117.262, "location": "中区食堂旁" }
+        { "lat": 31.8398, "lng": 117.262, "location": "中区食堂旁" },
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-背（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L6）", "plotId": "Z-0302" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" },
+        { "lat": 31.83886, "lng": 117.261602, "location": "理化第三点（理化实验中心）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L3）", "plotId": "Z-0601" }
       ]
     },
     {
@@ -57,7 +60,10 @@
       "nameOrigin": "属名 Ginkgo 源自中文“金果”的日语读法，种加词 biloba 意为“二裂的”，指其叶片常二裂。",
       "points": [
         { "lat": 31.8394, "lng": 117.2632, "location": "中区中心花园" },
-        { "lat": 31.8412, "lng": 117.2636, "location": "中区北侧步道" }
+        { "lat": 31.8412, "lng": 117.2636, "location": "中区北侧步道" },
+        { "lat": 31.838828, "lng": 117.26267, "location": "3号宿舍-前（3号公寓01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L4）", "plotId": "Z-0301" },
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-门（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L5）", "plotId": "Z-0302" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" }
       ]
     },
     {
@@ -142,7 +148,12 @@
       "points": [
         { "lat": 31.8394, "lng": 117.2632, "location": "中区中心花园" },
         { "lat": 31.84, "lng": 117.264, "location": "中区学生宿舍区" },
-        { "lat": 31.8386, "lng": 117.2604, "location": "应化楼旁" }
+        { "lat": 31.8386, "lng": 117.2604, "location": "应化楼旁" },
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-门（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L5）", "plotId": "Z-0302" },
+        { "lat": 31.839314, "lng": 117.26236, "location": "地名未写（3号公寓04）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L7）", "plotId": "Z-0304" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化1（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L1）", "plotId": "Z-0602" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" },
+        { "lat": 31.83886, "lng": 117.261602, "location": "理化第三点（理化实验中心）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L3）", "plotId": "Z-0601" }
       ]
     },
     {
@@ -164,7 +175,10 @@
       "points": [
         { "lat": 31.8418, "lng": 117.2624, "location": "中区北门主干道" },
         { "lat": 31.8366, "lng": 117.2648, "location": "中区运动场旁" },
-        { "lat": 31.8396, "lng": 117.2658, "location": "中区东侧步道" }
+        { "lat": 31.8396, "lng": 117.2658, "location": "中区东侧步道" },
+        { "lat": 31.838828, "lng": 117.26267, "location": "3号宿舍-前（3号公寓01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L4）", "plotId": "Z-0301" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" },
+        { "lat": 31.83886, "lng": 117.261602, "location": "理化第三点（理化实验中心）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L3）", "plotId": "Z-0601" }
       ]
     },
     {
@@ -369,7 +383,9 @@
       "nameOrigin": "属名 Acer 即槭属，拉丁语意为“尖锐”，指古人以槭木制矛；种加词 palmatum 意为“掌状的”，指其叶掌状分裂。",
       "points": [
         { "lat": 31.8394, "lng": 117.2632, "location": "中区中心花园" },
-        { "lat": 31.8398, "lng": 117.262, "location": "中区食堂旁" }
+        { "lat": 31.8398, "lng": 117.262, "location": "中区食堂旁" },
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-背（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L6）", "plotId": "Z-0302" },
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-门（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L5）", "plotId": "Z-0302" }
       ]
     },
     {
@@ -432,7 +448,9 @@
       "nameOrigin": "属名 Trachycarpus 源自希腊语 trachys（粗糙）+ karpos（果实），指果面粗糙；种加词 fortunei 纪念植物采集家 Robert Fortune。",
       "points": [
         { "lat": 31.839, "lng": 117.2626, "location": "中区中心广场" },
-        { "lat": 31.8396, "lng": 117.2658, "location": "中区东侧步道" }
+        { "lat": 31.8396, "lng": 117.2658, "location": "中区东侧步道" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化1（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L1）", "plotId": "Z-0602" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" }
       ]
     },
 
@@ -459,7 +477,25 @@
     { "id": "sp041", "nameCn": "榉树", "nameLatin": "Zelkova serrata", "family": "榆科", "genus": "榉属", "habit": "落叶乔木", "tags": ["秋叶", "乡土树种"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "10 月", "status": "待核实", "description": "树干通直，秋叶转黄褐，是优良的庭荫树。", "points": [] },
     { "id": "sp042", "nameCn": "榔榆", "nameLatin": "Ulmus parvifolia", "family": "榆科", "genus": "榆属", "habit": "落叶乔木", "tags": ["秋叶", "乡土树种"], "bloomMonths": [8, 9], "bloomText": "8–9 月", "fruitText": "10 月", "status": "待核实", "description": "树皮斑驳剥落，姿态古朴，秋季开花。", "points": [] },
     { "id": "sp043", "nameCn": "乌桕", "nameLatin": "Triadica sebifera", "family": "大戟科", "genus": "乌桕属", "habit": "落叶乔木", "tags": ["秋季观叶", "乡土树种"], "bloomMonths": [5, 6], "bloomText": "5–6 月", "fruitText": "10–11 月", "status": "待核实", "description": "秋叶红艳，落叶后白色蜡质种子宿存，观赏期长。", "points": [] },
-    { "id": "sp044", "nameCn": "栾树", "nameLatin": "Koelreuteria paniculata", "family": "无患子科", "genus": "栾树属", "habit": "落叶乔木", "tags": ["秋季观果", "行道树"], "bloomMonths": [6, 7], "bloomText": "6–7 月", "fruitText": "9–10 月", "status": "待核实", "description": "夏末开金黄小花，秋季结红色蒴果，色彩鲜明。", "points": [] },
+    {
+      "id": "sp044",
+      "nameCn": "栾树",
+      "nameLatin": "Koelreuteria paniculata",
+      "family": "无患子科",
+      "genus": "栾树属",
+      "habit": "落叶乔木",
+      "tags": ["秋季观果", "行道树"],
+      "bloomMonths": [6, 7],
+      "bloomText": "6–7 月",
+      "fruitText": "9–10 月",
+      "status": "已记录",
+      "description": "夏末开金黄小花，秋季结红色蒴果，色彩鲜明。",
+      "points": [
+        { "lat": 31.839329, "lng": 117.263026, "location": "3号宿舍-背（3号公寓02）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L6）", "plotId": "Z-0302" },
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化1（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L1）", "plotId": "Z-0602" },
+        { "lat": 31.83886, "lng": 117.261602, "location": "理化第三点（理化实验中心）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L3）", "plotId": "Z-0601" }
+      ]
+    },
     { "id": "sp045", "nameCn": "无患子", "nameLatin": "Sapindus saponaria", "family": "无患子科", "genus": "无患子属", "habit": "落叶乔木", "tags": ["秋季观叶", "行道树"], "bloomMonths": [5, 6], "bloomText": "5–6 月", "fruitText": "9–10 月", "status": "待核实", "description": "秋叶金黄，果皮含皂素可洗涤，常作行道树。", "points": [] },
     { "id": "sp046", "nameCn": "黄连木", "nameLatin": "Pistacia chinensis", "family": "漆树科", "genus": "黄连木属", "habit": "落叶乔木", "tags": ["秋季观叶", "乡土树种"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "9–11 月", "status": "待核实", "description": "秋叶转红，树形端正，是优良的秋色叶树种。", "points": [] },
     { "id": "sp047", "nameCn": "喜树", "nameLatin": "Camptotheca acuminata", "family": "蓝果树科", "genus": "喜树属", "habit": "落叶乔木", "tags": ["速生", "药用"], "bloomMonths": [5, 6], "bloomText": "5–6 月", "fruitText": "10–11 月", "status": "待核实", "description": "生长迅速，树形高大，其提取物为重要药用成分。", "points": [] },
@@ -477,7 +513,23 @@
     { "id": "sp059", "nameCn": "樱桃", "nameLatin": "Cerasus pseudocerasus", "family": "蔷薇科", "genus": "樱属", "habit": "落叶小乔木", "tags": ["春季观花", "观果"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "5 月", "status": "待核实", "description": "早春满树白花，初夏结红色小果。", "points": [] },
     { "id": "sp060", "nameCn": "垂丝海棠", "nameLatin": "Malus halliana", "family": "蔷薇科", "genus": "苹果属", "habit": "落叶小乔木", "tags": ["春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "9–10 月", "status": "待核实", "description": "花梗细长下垂，花粉红色，春季观赏效果极佳。", "points": [] },
     { "id": "sp061", "nameCn": "西府海棠", "nameLatin": "Malus micromalus", "family": "蔷薇科", "genus": "苹果属", "habit": "落叶小乔木", "tags": ["春季观花"], "bloomMonths": [4], "bloomText": "4 月", "fruitText": "9–10 月", "status": "待核实", "description": "花蕾深红、盛开粉白，是著名的观赏海棠。", "points": [] },
-    { "id": "sp062", "nameCn": "石榴", "nameLatin": "Punica granatum", "family": "千屈菜科", "genus": "石榴属", "habit": "落叶小乔木", "tags": ["夏季观花", "观果"], "bloomMonths": [5, 6], "bloomText": "5–6 月", "fruitText": "9–10 月", "status": "待核实", "description": "夏季开橙红色花，秋季结球形浆果。", "points": [] },
+    {
+      "id": "sp062",
+      "nameCn": "石榴",
+      "nameLatin": "Punica granatum",
+      "family": "千屈菜科",
+      "genus": "石榴属",
+      "habit": "落叶小乔木",
+      "tags": ["夏季观花", "观果"],
+      "bloomMonths": [5, 6],
+      "bloomText": "5–6 月",
+      "fruitText": "9–10 月",
+      "status": "已记录",
+      "description": "夏季开橙红色花，秋季结球形浆果。",
+      "points": [
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化1（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L1）", "plotId": "Z-0602" }
+      ]
+    },
     { "id": "sp063", "nameCn": "柿", "nameLatin": "Diospyros kaki", "family": "柿科", "genus": "柿属", "habit": "落叶乔木", "tags": ["秋季观果"], "bloomMonths": [5, 6], "bloomText": "5–6 月", "fruitText": "9–10 月", "status": "待核实", "description": "秋叶转红、果实橙黄，观赏与食用兼备。", "points": [] },
     { "id": "sp064", "nameCn": "桑", "nameLatin": "Morus alba", "family": "桑科", "genus": "桑属", "habit": "落叶乔木", "tags": ["乡土树种", "观果"], "bloomMonths": [4, 5], "bloomText": "4–5 月", "fruitText": "5–6 月", "status": "待核实", "description": "叶可饲蚕，春夏结紫黑色桑葚。", "points": [] },
     { "id": "sp065", "nameCn": "构树", "nameLatin": "Broussonetia papyrifera", "family": "桑科", "genus": "构属", "habit": "落叶乔木", "tags": ["乡土树种", "速生"], "bloomMonths": [4, 5], "bloomText": "4–5 月", "fruitText": "7–9 月", "status": "待核实", "description": "极耐瘠薄的先锋树种，常见于墙角、荒地。", "points": [] },
@@ -490,7 +542,24 @@
     { "id": "sp071", "nameCn": "杜鹃", "nameLatin": "Rhododendron simsii", "family": "杜鹃花科", "genus": "杜鹃花属", "habit": "落叶灌木", "tags": ["春季观花", "绿篱"], "bloomMonths": [3, 4, 5], "bloomText": "3–5 月", "fruitText": "9–10 月", "status": "待核实", "description": "春季开花，花色丰富，是重要的春季花灌木。", "points": [] },
     { "id": "sp072", "nameCn": "山茶", "nameLatin": "Camellia japonica", "family": "山茶科", "genus": "山茶属", "habit": "常绿灌木", "tags": ["冬春观花", "常绿"], "bloomMonths": [1, 2, 3], "bloomText": "1–3 月", "fruitText": "9–10 月", "status": "待核实", "description": "叶色浓绿有光泽，冬春开大而艳丽的花朵。", "points": [] },
     { "id": "sp073", "nameCn": "茶梅", "nameLatin": "Camellia sasanqua", "family": "山茶科", "genus": "山茶属", "habit": "常绿灌木", "tags": ["秋冬观花", "常绿"], "bloomMonths": [11, 12, 1], "bloomText": "11–1 月", "fruitText": "次年", "status": "待核实", "description": "秋末至冬季开花，花小而密，常作绿篱。", "points": [] },
-    { "id": "sp074", "nameCn": "月季", "nameLatin": "Rosa chinensis", "family": "蔷薇科", "genus": "蔷薇属", "habit": "常绿灌木", "tags": ["花期长", "观花"], "bloomMonths": [4, 5, 6, 7, 8, 9, 10], "bloomText": "4–10 月", "fruitText": "9–11 月", "status": "待核实", "description": "花期极长，花色丰富，是应用最广的观赏花木之一。", "points": [] },
+    {
+      "id": "sp074",
+      "nameCn": "月季",
+      "nameLatin": "Rosa chinensis",
+      "family": "蔷薇科",
+      "genus": "蔷薇属",
+      "habit": "常绿灌木",
+      "tags": ["花期长", "观花"],
+      "bloomMonths": [4, 5, 6, 7, 8, 9, 10],
+      "bloomText": "4–10 月",
+      "fruitText": "9–11 月",
+      "status": "已记录",
+      "description": "花期极长，花色丰富，是应用最广的观赏花木之一。",
+      "points": [
+        { "lat": 31.838828, "lng": 117.26267, "location": "3号宿舍-前（3号公寓01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L4）", "plotId": "Z-0301" },
+        { "lat": 31.83886, "lng": 117.261602, "location": "理化第三点（理化实验中心）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L3）", "plotId": "Z-0601" }
+      ]
+    },
     { "id": "sp075", "nameCn": "栀子", "nameLatin": "Gardenia jasminoides", "family": "茜草科", "genus": "栀子属", "habit": "常绿灌木", "tags": ["夏季", "芳香"], "bloomMonths": [5, 6, 7], "bloomText": "5–7 月", "fruitText": "9–11 月", "status": "待核实", "description": "初夏开白色大花，香气浓郁，叶色亮绿。", "points": [] },
     { "id": "sp076", "nameCn": "六月雪", "nameLatin": "Serissa japonica", "family": "茜草科", "genus": "白马骨属", "habit": "常绿灌木", "tags": ["绿篱", "小白花"], "bloomMonths": [5, 6, 7], "bloomText": "5–7 月", "fruitText": "8–9 月", "status": "待核实", "description": "植株低矮，夏季开白色小花，常作地被与绿篱。", "points": [] },
     { "id": "sp077", "nameCn": "小叶女贞", "nameLatin": "Ligustrum quihoui", "family": "木犀科", "genus": "女贞属", "habit": "落叶灌木", "tags": ["绿篱"], "bloomMonths": [5, 6, 7], "bloomText": "5–7 月", "fruitText": "9–10 月", "status": "待核实", "description": "耐修剪，是常见的绿篱与造型材料。", "points": [] },
@@ -518,7 +587,24 @@
 
     { "id": "sp099", "nameCn": "爬山虎", "nameLatin": "Parthenocissus tricuspidata", "family": "葡萄科", "genus": "地锦属", "habit": "落叶藤本", "tags": ["垂直绿化", "秋叶红"], "bloomMonths": [6, 7], "bloomText": "6–7 月", "fruitText": "9–10 月", "status": "待核实", "description": "吸附攀援能力强，秋叶转红，是墙面绿化的主力藤本。", "points": [] },
     { "id": "sp100", "nameCn": "常春藤", "nameLatin": "Hedera nepalensis var. sinensis", "family": "五加科", "genus": "常春藤属", "habit": "常绿藤本", "tags": ["垂直绿化", "耐阴"], "bloomMonths": [9, 10, 11], "bloomText": "9–11 月", "fruitText": "次年", "status": "待核实", "description": "常绿攀援藤本，耐阴性强，常用于墙面与林下覆盖。", "points": [] },
-    { "id": "sp101", "nameCn": "紫藤", "nameLatin": "Wisteria sinensis", "family": "豆科", "genus": "紫藤属", "habit": "落叶藤本", "tags": ["春季观花", "棚架"], "bloomMonths": [4, 5], "bloomText": "4–5 月", "fruitText": "8–9 月", "status": "待核实", "description": "春季开紫色总状花序，垂挂如瀑，是著名棚架植物。", "points": [] },
+    {
+      "id": "sp101",
+      "nameCn": "紫藤",
+      "nameLatin": "Wisteria sinensis",
+      "family": "豆科",
+      "genus": "紫藤属",
+      "habit": "落叶藤本",
+      "tags": ["春季观花", "棚架"],
+      "bloomMonths": [4, 5],
+      "bloomText": "4–5 月",
+      "fruitText": "8–9 月",
+      "status": "已记录",
+      "description": "春季开紫色总状花序，垂挂如瀑，是著名棚架植物。",
+      "alias": ["紫藤萝"],
+      "points": [
+        { "lat": 31.839314, "lng": 117.26236, "location": "地名未写（3号公寓04）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L7）", "plotId": "Z-0304" }
+      ]
+    },
     { "id": "sp102", "nameCn": "凌霄", "nameLatin": "Campsis grandiflora", "family": "紫葳科", "genus": "凌霄属", "habit": "落叶藤本", "tags": ["夏季观花", "棚架"], "bloomMonths": [6, 7, 8], "bloomText": "6–8 月", "fruitText": "9–10 月", "status": "待核实", "description": "借助气生根攀援，夏季开橙红色漏斗状花。", "points": [] },
     { "id": "sp103", "nameCn": "金银花", "nameLatin": "Lonicera japonica", "family": "忍冬科", "genus": "忍冬属", "habit": "半常绿藤本", "tags": ["春季观花", "芳香", "药用"], "bloomMonths": [4, 5, 6], "bloomText": "4–6 月", "fruitText": "10–11 月", "status": "待核实", "description": "花初开白色后转黄，香气浓郁，花可入药。", "points": [] },
     { "id": "sp104", "nameCn": "络石", "nameLatin": "Trachelospermum jasminoides", "family": "夹竹桃科", "genus": "络石属", "habit": "常绿藤本", "tags": ["芳香", "垂直绿化"], "bloomMonths": [4, 5, 6], "bloomText": "4–6 月", "fruitText": "9–10 月", "status": "待核实", "description": "常绿藤本，夏季开白色小花如风车，又称风车茉莉。", "points": [] },
@@ -574,7 +660,24 @@
     { "id": "sp150", "nameCn": "豆梨", "nameLatin": "Pyrus calleryana", "family": "蔷薇科", "genus": "梨属", "habit": "落叶乔木", "tags": ["春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "8–9 月", "status": "待核实", "description": "早春开白花，秋叶转红，是优良观赏树。", "alias": ["棠梨"], "points": [] },
     { "id": "sp151", "nameCn": "海棠花", "nameLatin": "Malus spectabilis", "family": "蔷薇科", "genus": "苹果属", "habit": "落叶乔木", "tags": ["春季观花"], "bloomMonths": [4, 5], "bloomText": "4–5 月", "fruitText": "9–10 月", "status": "待核实", "description": "花蕾深红、开后粉白，是著名观赏海棠。", "alias": ["海棠"], "points": [] },
     { "id": "sp152", "nameCn": "山桃", "nameLatin": "Amygdalus davidiana", "family": "蔷薇科", "genus": "桃属", "habit": "落叶乔木", "tags": ["春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "7–8 月", "status": "待核实", "description": "早春开花，耐旱耐寒，是北方常见观花树。", "alias": [], "points": [] },
-    { "id": "sp153", "nameCn": "碧桃", "nameLatin": "Amygdalus persica 'Duplex'", "family": "蔷薇科", "genus": "桃属", "habit": "落叶小乔木", "tags": ["春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "少见结果", "status": "待核实", "description": "桃花重瓣品种，花色丰富，观赏性强。", "alias": ["重瓣桃"], "points": [] },
+    {
+      "id": "sp153",
+      "nameCn": "碧桃",
+      "nameLatin": "Amygdalus persica 'Duplex'",
+      "family": "蔷薇科",
+      "genus": "桃属",
+      "habit": "落叶小乔木",
+      "tags": ["春季观花"],
+      "bloomMonths": [3, 4],
+      "bloomText": "3–4 月",
+      "fruitText": "少见结果",
+      "status": "已记录",
+      "description": "桃花重瓣品种，花色丰富，观赏性强。",
+      "alias": ["重瓣桃"],
+      "points": [
+        { "lat": 31.838887, "lng": 117.261285, "location": "理化2（理化实验中心01）", "source": "实地调查", "coordAccuracy": "地块中心坐标（采集点 L2）", "plotId": "Z-0602" }
+      ]
+    },
     { "id": "sp154", "nameCn": "紫叶桃", "nameLatin": "Amygdalus persica 'Atropurpurea'", "family": "蔷薇科", "genus": "桃属", "habit": "落叶小乔木", "tags": ["彩叶", "春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "少见结果", "status": "待核实", "description": "叶片常年紫红，春季开粉红色花。", "alias": [], "points": [] },
     { "id": "sp155", "nameCn": "垂枝桃", "nameLatin": "Amygdalus persica 'Pendula'", "family": "蔷薇科", "genus": "桃属", "habit": "落叶小乔木", "tags": ["垂枝", "春季观花"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "少见结果", "status": "待核实", "description": "枝条下垂，花开时如粉色瀑布。", "alias": [], "points": [] },
     { "id": "sp156", "nameCn": "山茱萸", "nameLatin": "Cornus officinalis", "family": "山茱萸科", "genus": "山茱萸属", "habit": "落叶乔木", "tags": ["春季观花", "药用"], "bloomMonths": [3, 4], "bloomText": "3–4 月", "fruitText": "9–10 月", "status": "待核实", "description": "早春开金黄小花，果实为传统药材。", "alias": ["茱萸"], "points": [] },

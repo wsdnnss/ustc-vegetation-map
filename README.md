@@ -55,6 +55,7 @@ ustc-vegetation-map/
 │  └─ copy-ort.mjs          # 构建前复制 onnxruntime-web 的 wasm 运行时到 public/ort
 ├─ public/models/plant/     # 本地识别模型（int8 ONNX，约 43 MB）与植物类别表
 ├─ data/survey/             # 中区太阳系 / 梅钦棕 11 块植被调查原始资料（地块 / 点位 / 清单 / 示意图）
+├─ data/submissions/        # 航拍投稿备份（9 条，collector=杜宗刚）
 ├─ tests/                   # Vitest 单元测试
 └─ src/
    ├─ main.js               # 入口
@@ -329,6 +330,12 @@ pnpm run merge:exports submissions-export-2026-10-20.json submissions-export-202
 | `中区-梅钦棕-植被分布示意图.png` | 点号、物种与地块编号对照示意图 |
 
 这 19 个点已合并进 `src/data/species.json`，均带 `source: "实地调查"`、`coordAccuracy`（所属地块中心坐标）、`plotId`、`collector`、`surveyDate`、`photoVerified` 与 `verificationStatus`，按规则归为 **B 级**；小叶女贞、海桐、刚竹、东京樱花、枇杷、海棠花 6 种由「待核实」升级为「已记录」，并新增锦绣杜鹃、芦竹、红枫、苏铁、杏梅、沙梨 6 个物种（物种库 229→235）。坐标为 GCJ-02。
+
+### 中区航拍投稿（2026-12-04）
+
+| 文件 | 内容 |
+|---|---|
+| `航拍投稿-20261204-杜宗刚.json` | 9 条投稿（篮球场附近 4 条、艺术教学中心南侧 5 条，`collector=杜宗刚`），可在「上传投稿 → 导入 JSON」恢复 |
 
 ### 关于坐标
 - `points` 中 45 个点来自上述两次实地调查（坐标为所属地块中心），其余为**近似示例值**，仅用于演示。

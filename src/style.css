@@ -502,7 +502,15 @@ textarea {
   height: 13px;
   border-radius: 50%;
   border: 2px solid #fff;
+  background: var(--pin-color, #2e7d32);
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* B / C 级：空心标记，与 A 级实心区分 */
+.pin-dot.hollow {
+  border-color: var(--pin-color, #2e7d32);
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff, 0 1px 5px rgba(0, 0, 0, 0.28);
 }
 
 /* 同一位置记录到多种植物时的合并标记 */
@@ -514,13 +522,21 @@ textarea {
   height: 24px;
   border: 2px solid #fff;
   border-radius: 50%;
-  background: linear-gradient(180deg, #3d9d73, #1f6b4a);
+  background: var(--pin-color, #2e7d32);
   box-shadow: 0 2px 8px rgba(18, 69, 50, 0.42);
   color: #fff;
   font-size: 11.5px;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+/* 同位置多物种且最高等级为 B/C 时使用空心风格 */
+.pin-multi.hollow {
+  border-color: var(--pin-color, #2e7d32);
+  background: #fff;
+  color: var(--pin-color, #2e7d32);
+  box-shadow: 0 0 0 2px #fff, 0 2px 8px rgba(18, 69, 50, 0.28);
 }
 
 .pin-multi::after {
@@ -590,6 +606,36 @@ textarea {
   margin-bottom: 6px;
   color: var(--ink-soft);
   font-size: 12px;
+}
+
+.popup-level {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.popup-level.level-A {
+  background: rgba(46, 125, 50, 0.12);
+  color: #2e7d32;
+}
+
+.popup-level.level-B {
+  border: 1px solid rgba(46, 125, 50, 0.35);
+  background: rgba(46, 125, 50, 0.08);
+  color: #2e7d32;
+}
+
+.popup-level.level-C {
+  background: rgba(21, 101, 192, 0.1);
+  color: #1565c0;
+}
+
+.popup-level.level-D {
+  background: rgba(95, 114, 103, 0.12);
+  color: #5f7267;
 }
 
 .popup-img {

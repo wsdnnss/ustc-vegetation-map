@@ -13,7 +13,9 @@
       />
       <span class="habit">{{ species.habit }}</span>
       <span v-if="species.status === '待核实'" class="status-badge">待核实</span>
-      <span v-else-if="level.key === 'example'" class="coord-badge">示例坐标</span>
+      <span v-else-if="level.key !== 'C'" class="coord-badge" :class="`level-${level.key}`">
+        {{ level.badge }}
+      </span>
     </div>
     <div class="body">
       <div class="name-row">
@@ -149,11 +151,23 @@ function onError(e) {
   top: 14px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #5f6f66;
+  background: rgba(255, 255, 255, 0.92);
   font-size: 11.5px;
   font-weight: 600;
   box-shadow: 0 2px 8px -2px rgba(30, 50, 40, 0.28);
+}
+
+.coord-badge.level-A {
+  color: #2e7d32;
+}
+
+.coord-badge.level-B {
+  color: #2e7d32;
+  box-shadow: inset 0 0 0 1px rgba(46, 125, 50, 0.35), 0 2px 8px -2px rgba(30, 50, 40, 0.28);
+}
+
+.coord-badge.level-D {
+  color: #5f6f66;
 }
 
 .body {

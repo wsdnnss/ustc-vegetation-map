@@ -5,6 +5,8 @@ import {
   bloomsIn,
   categoryOf,
   dataLevelOf,
+  dataLevelOfPoint,
+  pointProvenance,
   pointAccuracyText,
   recordedCount,
   searchText,
@@ -74,20 +76,58 @@ describe('物种数据与筛选', () => {
     expect(text).toContain('樟脑香')
   })
 
-  it('数据分级：无点为公开资料，有点为示例坐标，带实测标记为实地调查', () => {
-    expect(dataLevelOf({ points: [] }).key).toBe('candidate')
-    expect(dataLevelOf({ points: [{ lat: 31.8, lng: 117.2 }] }).key).toBe('example')
+  it('数据分级：A 精确实测 / B 地块中心 / C 候选 / D 示例', () => {
+    expect(dataLevelOf({ points: [] }).key).toBe('C')
+    expect(dataLevelOf({ points: [{ lat: 31.8, lng: 117.2 }] }).key).toBe('D')
     expect(
-      dataLevelOf({ points: [{ lat: 31.8, lng: 117.2, source: '实地调查' }] }).key
-    ).toBe('measured')
+      dataLevelOf({ points: [{ lat: 31.8, lng: 117.2, source: '实地调查', coordAccuracy: '±3 m' }] }).key
+    ).toBe('A')
+    expect(
+      dataLevelOf({
+        points: [{ lat: 31.8, lng: 117.2, source: '实地调查', coordAccuracy: '地块中心坐标', plotId: 'Z-1' }]
+      }).key
+    ).toBe('B')
     expect(
       dataLevelOf({ points: [{ lat: 31.8, lng: 117.2, measured: true }] }).key
-    ).toBe('measured')
+    ).toBe('A')
+    expect(dataLevelOfPoint({ source: '公开资料整理' }).key).toBe('C')
+    expect(dataLevelOfPoint({ source: '实地调查', plotId: 'Z-1' }).key).toBe('B')
   })
 
-  it('点位精度文案：默认提示示例坐标', () => {
+  it('数据等级取物种内最高一级并统计各等级数量', () => {
+    const level = dataLevelOf({
+      points: [
+        { lat: 31.8, lng: 117.2, source: '实地调查', plotId: 'Z-1' },
+        { lat: 31.81, lng: 117.21, source: '实地调查', coordAccuracy: '±3 m' },
+        { lat: 31.82, lng: 117.22 }
+      ]
+    })
+    expect(level.key).toBe('A')
+    expect(level.counts).toEqual({ A: 1, B: 1, C: 0, D: 1 })
+    expect(level.total).toBe(3)
+  })
+
+  it('点位精度与溯源信息：默认按示例数据补齐', () => {
     expect(pointAccuracyText({ lat: 31.8, lng: 117.2 })).toContain('示例坐标')
     expect(pointAccuracyText({ source: '实地调查', coordAccuracy: '±3 m' })).toBe('±3 m')
+
+    const example = pointProvenance({ lat: 31.8, lng: 117.2 })
+    expect(example.source).toBe('示例坐标')
+    expect(example.verificationStatus).toBe('示例数据')
+    expect(example.level.key).toBe('D')
+
+    const survey = pointProvenance({
+      source: '实地调查',
+      coordAccuracy: '地块中心坐标（采集点 L1）',
+      plotId: 'Z-1',
+      collector: 'taiyangxi',
+      surveyDate: '2026-12-01',
+      photoVerified: false,
+      verificationStatus: '待照片复核'
+    })
+    expect(survey.level.key).toBe('B')
+    expect(survey.collector).toBe('taiyangxi')
+    expect(survey.verificationStatus).toBe('待照片复核')
   })
 
   it('果期解析：区间展开，无具体月份的文案返回空数组', () => {

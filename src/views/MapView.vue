@@ -74,6 +74,21 @@
       <button class="btn btn-ghost" @click="reset">重置</button>
     </div>
 
+    <div class="data-legend card glass" aria-label="数据可信度分级说明">
+      <span class="legend-title">数据可信度</span>
+      <span v-for="level in dataLevels" :key="level.key" class="legend-item">
+        <i
+          class="legend-dot"
+          :class="{ hollow: level.hollow }"
+          :style="{ '--pin-color': level.color }"
+          aria-hidden="true"
+        />
+        <b>{{ level.key }}</b>
+        <span>{{ level.label }}</span>
+      </span>
+      <span class="legend-note">C 级为候选清单，暂无点位</span>
+    </div>
+
     <div class="map-layout" :class="{ 'with-panel': panelOpen }">
       <div class="map-shell card">
       <div ref="mapEl" class="map"></div>
@@ -147,6 +162,9 @@
             <div>
               <h4>该位置有 {{ activeGroup.points.length }} 种植物</h4>
               <p>
+                <span class="level-chip" :class="`level-${groupLevel(activeGroup).key}`">
+                  {{ groupLevel(activeGroup).short }}
+                </span>
                 {{ groupLocations(activeGroup) }} ·
                 {{ pointAccuracyText(activeGroup.points[0]) }}
                 <template
@@ -154,6 +172,9 @@
                 >
                   · 当前筛选命中 {{ activeGroup.matched }} 种
                 </template>
+              </p>
+              <p v-if="pointProvenanceText(activeGroup.points[0])" class="location-provenance">
+                {{ pointProvenanceText(activeGroup.points[0]) }}
               </p>
             </div>
             <button
@@ -245,7 +266,11 @@ import {
   bloomsIn,
   searchText,
   pointAccuracyText,
-  groupPointsByLocation
+  pointProvenanceText,
+  dataLevelOfPoint,
+  groupPointsByLocation,
+  DATA_LEVELS,
+  DATA_LEVEL_ORDER
 } from '@/utils/species'
 import { loadSubmissions } from '@/utils/storage'
 import { gcj02ToWgs84, wgs84ToGcj02 } from '@/utils/coord'
@@ -335,6 +360,7 @@ function hideMapSkeleton() {
 
 const SPECIES_COLOR = '#2e7d32'
 const SUB_COLOR = '#e08e0b'
+const dataLevels = Object.values(DATA_LEVELS)
 
 // 天地图 Key：在项目根目录 .env.local 写入 VITE_TIANDITU_TK=你的key 后重启 dev / 重新 build
 const TIANDITU_TK = (import.meta.env.VITE_TIANDITU_TK || '').trim()
@@ -465,10 +491,10 @@ function displayBounds(b) {
   )
 }
 
-function dotIcon(color) {
+function dotIcon(color, hollow = false) {
   return L.divIcon({
     className: '',
-    html: `<div class="pin-dot" style="background:${color}"></div>`,
+    html: `<div class="pin-dot${hollow ? ' hollow' : ''}" style="--pin-color:${color}"></div>`,
     iconSize: [13, 13],
     iconAnchor: [6.5, 6.5],
     popupAnchor: [0, -8]
@@ -489,15 +515,27 @@ function clusterIcon(cluster) {
   })
 }
 
-/** 同一位置记录到多种植物时的合并标记 */
-function multiIcon(count) {
+/** 同一位置记录到多种植物时的合并标记；颜色取组内最高数据等级 */
+function multiIcon(count, level) {
+  const cls = `pin-multi${level?.hollow ? ' hollow' : ''}`
+  const color = level?.color || SPECIES_COLOR
   return L.divIcon({
     className: 'pin-multi-wrap',
-    html: `<div class="pin-multi">${count}</div>`,
+    html: `<div class="${cls}" style="--pin-color:${color}">${count}</div>`,
     iconSize: [24, 24],
     iconAnchor: [12, 12],
     popupAnchor: [0, -13]
   })
+}
+
+/** 一个位置分组的最高数据等级（A > B > C > D） */
+function groupLevel(group) {
+  let best = DATA_LEVELS.D
+  for (const p of group?.points || []) {
+    const level = dataLevelOfPoint(p)
+    if (DATA_LEVEL_ORDER[level.key] < DATA_LEVEL_ORDER[best.key]) best = level
+  }
+  return best
 }
 
 function groupTitle(group) {
@@ -520,6 +558,8 @@ function groupLocations(group) {
 }
 
 function popupHtml(s, p) {
+  const level = dataLevelOfPoint(p)
+  const provenance = pointProvenanceText(p)
   return `
     <div>
       <img class="popup-img" src="${speciesImage(s)}" alt="${escapeHtml(s.nameCn)}"
@@ -527,7 +567,12 @@ function popupHtml(s, p) {
       <div class="popup-title">${escapeHtml(s.nameCn)}</div>
       <div class="popup-meta">${escapeHtml(s.family)} · 花期 ${escapeHtml(s.bloomText)}</div>
       <div class="popup-meta">位置：${escapeHtml(p.location)}</div>
+      <div class="popup-meta">
+        <span class="popup-level level-${level.key}">${escapeHtml(level.short)}</span>
+        ${escapeHtml(level.label)}
+      </div>
       <div class="popup-meta">坐标：${escapeHtml(pointAccuracyText(p))}</div>
+      ${provenance ? `<div class="popup-meta">${escapeHtml(provenance)}</div>` : ''}
       <div class="popup-actions">
         <a class="popup-link" href="#/species/${s.id}">查看详情 →</a>
         <a class="popup-link" href="#/community?species=${encodeURIComponent(
@@ -598,8 +643,11 @@ function renderMarkers() {
   for (const group of visibleMarkerGroups.value) {
     const multi = group.points.length > 1
     const title = groupTitle(group)
+    const level = groupLevel(group)
     const marker = L.marker(toDisplayLatLng(group.lat, group.lng), {
-      icon: multi ? multiIcon(group.points.length) : dotIcon(SPECIES_COLOR),
+      icon: multi
+        ? multiIcon(group.points.length, level)
+        : dotIcon(level.color, level.hollow),
       title
     })
     marker._group = group
@@ -1798,6 +1846,97 @@ onBeforeUnmount(() => {
   gap: 16px;
   padding: 18px 20px;
   margin-bottom: 20px;
+}
+
+/* 数据可信度四级图例 */
+.data-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: -6px 0 16px;
+  padding: 9px 14px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.legend-title {
+  color: var(--ink-strong);
+  font-weight: 700;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.legend-item b {
+  color: var(--ink-strong);
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pin-color);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.legend-dot.hollow {
+  border-color: var(--pin-color);
+  background: #fff;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, 0.06);
+}
+
+.legend-note {
+  margin-left: auto;
+  font-size: 11.5px;
+}
+
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  margin-right: 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.level-chip.level-A {
+  background: rgba(46, 125, 50, 0.12);
+  color: #2e7d32;
+}
+
+.level-chip.level-B {
+  border: 1px solid rgba(46, 125, 50, 0.35);
+  background: rgba(46, 125, 50, 0.08);
+  color: #2e7d32;
+}
+
+.level-chip.level-C {
+  background: rgba(21, 101, 192, 0.1);
+  color: #1565c0;
+}
+
+.level-chip.level-D {
+  background: rgba(95, 114, 103, 0.12);
+  color: #5f7267;
+}
+
+.location-provenance {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+
+@media (max-width: 640px) {
+  .legend-note {
+    display: none;
+  }
 }
 
 .f {

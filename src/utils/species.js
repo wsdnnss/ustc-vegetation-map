@@ -195,41 +195,131 @@ export const reference = raw.meta.reference || null
 export const dataNotice = raw.meta.dataNotice || ''
 
 /**
- * 物种数据可信度分级：
- * - candidate 待核实：公开资料整理的候选清单，无校园点位
- * - example   示例坐标：有分布点，但为演示用近似值（未实测）
- * - measured  实地调查：点位带 source=实地调查 或 measured=true
+ * 数据可信度四级体系（A > B > C > D）：
+ * - A 实地精确调查：source=实地调查，且坐标不是地块中心（如有 ±3 m 等精度说明）
+ * - B 实地调查（地块中心）：source=实地调查，坐标为所属地块中心 / 带 plotId
+ * - C 公开资料整理：候选中尚无校园点位
+ * - D 示例数据：演示用近似坐标，未实测
  */
+export const DATA_LEVELS = {
+  A: {
+    key: 'A',
+    label: '实地精确调查',
+    short: 'A 级·精确实测',
+    badge: 'A 级实测',
+    color: '#2e7d32',
+    hollow: false,
+    note: '点位来自实地调查且精度较高，可作为校园植物分布的可靠参考。'
+  },
+  B: {
+    key: 'B',
+    label: '实地调查（地块中心）',
+    short: 'B 级·地块中心',
+    badge: 'B 级地块中心',
+    color: '#2e7d32',
+    hollow: true,
+    note: '点位来自实地调查，但坐标为所属地块中心，不代表单株位置。'
+  },
+  C: {
+    key: 'C',
+    label: '公开资料整理',
+    short: 'C 级·资料整理',
+    badge: 'C 级资料',
+    color: '#1565c0',
+    hollow: true,
+    note: '该物种来自公开资料整理的候选清单，尚未在校园内定位，需实地确认。'
+  },
+  D: {
+    key: 'D',
+    label: '示例数据',
+    short: 'D 级·示例坐标',
+    badge: 'D 级示例',
+    color: '#8a9a90',
+    hollow: false,
+    note: '分布点为演示用近似坐标（约 ±50 m），未实测，不可作为专业依据。'
+  }
+}
+
+/** 等级排序：数字越小越可靠 */
+export const DATA_LEVEL_ORDER = { A: 0, B: 1, C: 2, D: 3 }
+
+/** 兼容旧的 measured / source 字段，归一化数据来源 */
+export function pointSource(point) {
+  if (point?.source === '公开资料整理') return '公开资料整理'
+  if (point?.source === '实地调查' || point?.measured === true) return '实地调查'
+  return '示例坐标'
+}
+
+/** 单个点位的数据等级 */
+export function dataLevelOfPoint(point) {
+  const source = pointSource(point)
+  if (source === '公开资料整理') return DATA_LEVELS.C
+  if (source === '实地调查') {
+    const accuracy = String(point?.coordAccuracy || '')
+    const plotLevel = Boolean(point?.plotId) || /地块/.test(accuracy)
+    return plotLevel ? DATA_LEVELS.B : DATA_LEVELS.A
+  }
+  return DATA_LEVELS.D
+}
+
+/** 物种数据等级：取该物种全部点位中最高的一级 */
 export function dataLevelOf(species) {
   const points = species?.points || []
-  if (!points.length) {
+  if (!points.length) return DATA_LEVELS.C
+
+  const counts = { A: 0, B: 0, C: 0, D: 0 }
+  let best = DATA_LEVELS.D
+  for (const p of points) {
+    const level = dataLevelOfPoint(p)
+    counts[level.key] += 1
+    if (DATA_LEVEL_ORDER[level.key] < DATA_LEVEL_ORDER[best.key]) best = level
+  }
+  return { ...best, counts, total: points.length }
+}
+
+/** 单个点位的完整溯源信息，缺失字段用保守默认值补齐 */
+export function pointProvenance(point) {
+  if (!point) {
     return {
-      key: 'candidate',
-      label: '公开资料整理',
-      note: '该物种来自公开资料整理的候选清单，尚未在校园内定位，需实地确认。'
+      source: '示例坐标',
+      coordAccuracy: '示例坐标（约 ±50 m，未实测）',
+      collector: '',
+      surveyDate: '',
+      photoVerified: false,
+      verificationStatus: '示例数据',
+      level: DATA_LEVELS.D
     }
   }
-  if (points.some((p) => p?.source === '实地调查' || p?.measured === true)) {
-    return {
-      key: 'measured',
-      label: '实地调查',
-      note: '该物种的分布点来自实地调查记录。'
-    }
-  }
+  const source = pointSource(point)
+  const level = dataLevelOfPoint(point)
   return {
-    key: 'example',
-    label: '示例坐标',
-    note: '分布点为演示用近似坐标（约 ±50 m），未实地测量，不可作为专业依据。'
+    source,
+    coordAccuracy:
+      point.coordAccuracy ||
+      (source === '实地调查' ? '实地调查点位' : '示例坐标（约 ±50 m，未实测）'),
+    collector: point.collector || '',
+    surveyDate: point.surveyDate || '',
+    photoVerified: point.photoVerified === true,
+    verificationStatus:
+      point.verificationStatus || (source === '实地调查' ? '待补充核验信息' : '示例数据'),
+    level
   }
 }
 
 /** 单个点位的精度说明 */
 export function pointAccuracyText(point) {
-  if (!point) return ''
-  if (point.source === '实地调查' || point.measured === true) {
-    return point.coordAccuracy || '实地调查点位'
-  }
-  return point.coordAccuracy || '示例坐标（约 ±50 m，未实测）'
+  return pointProvenance(point).coordAccuracy
+}
+
+/** 单个点位的调查信息摘要，供弹窗 / 详情页展示 */
+export function pointProvenanceText(point) {
+  const p = pointProvenance(point)
+  const parts = []
+  if (p.collector) parts.push(`调查：${p.collector}`)
+  if (p.surveyDate) parts.push(p.surveyDate)
+  if (p.verificationStatus) parts.push(p.verificationStatus)
+  if (p.photoVerified) parts.push('照片已核验')
+  return parts.join(' · ')
 }
 
 

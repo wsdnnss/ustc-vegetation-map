@@ -64,8 +64,11 @@
         <ul class="point-list card">
           <li v-for="(p, i) in points" :key="i">
             <span class="idx">{{ i + 1 }}</span>
+            <span class="point-level" :class="`level-${pointLevelOf(p).key}`">
+              {{ pointLevelOf(p).key }}
+            </span>
             <span class="loc">{{ p.location }}</span>
-            <span class="coord muted" :title="pointAccuracyText(p)">
+            <span class="coord muted" :title="`${pointAccuracyText(p)}${pointProvenanceText(p) ? ` · ${pointProvenanceText(p)}` : ''}`">
               {{ p.lat.toFixed(4) }}, {{ p.lng.toFixed(4) }}
             </span>
             <router-link class="point-chat" :to="`/community?species=${species.id}&point=${i}`">
@@ -140,7 +143,9 @@ import {
   aliasesOf,
   reference,
   dataLevelOf,
-  pointAccuracyText
+  dataLevelOfPoint,
+  pointAccuracyText,
+  pointProvenanceText
 } from '@/utils/species'
 import { loadSubmissions } from '@/utils/storage'
 import { loadPosts, pointPostCounts } from '@/utils/community'
@@ -151,6 +156,7 @@ const species = getSpeciesById(route.params.id)
 const points = computed(() => species?.points || [])
 const aliases = computed(() => aliasesOf(species))
 const dataLevel = computed(() => dataLevelOf(species))
+const pointLevelOf = (point) => dataLevelOfPoint(point)
 const postCounts = pointPostCounts(loadPosts())
 
 function postCountOf(index) {
@@ -485,9 +491,57 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.data-badge.measured {
+.data-badge.level-A {
   background: var(--green-050);
   color: var(--green-700);
+}
+
+.data-badge.level-B {
+  border: 1px solid rgba(46, 125, 50, 0.35);
+  background: rgba(46, 125, 50, 0.06);
+  color: var(--green-700);
+}
+
+.data-badge.level-C {
+  background: rgba(21, 101, 192, 0.1);
+  color: #1565c0;
+}
+
+.data-badge.level-D {
+  background: rgba(95, 114, 103, 0.12);
+  color: #5f7267;
+}
+
+.point-level {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 17px;
+  text-align: center;
+}
+
+.point-level.level-A {
+  background: rgba(46, 125, 50, 0.14);
+  color: #2e7d32;
+}
+
+.point-level.level-B {
+  border: 1px solid rgba(46, 125, 50, 0.35);
+  background: #fff;
+  color: #2e7d32;
+}
+
+.point-level.level-C {
+  background: rgba(21, 101, 192, 0.12);
+  color: #1565c0;
+}
+
+.point-level.level-D {
+  background: rgba(95, 114, 103, 0.14);
+  color: #5f7267;
 }
 
 .split {

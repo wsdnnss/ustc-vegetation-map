@@ -258,7 +258,7 @@ pnpm run merge:exports submissions-export-2026-10-20.json submissions-export-202
   "location": "中区北门主干道",
   "source": "实地调查",           // 可选：实地调查 / 示例坐标 / 公开资料整理
   "coordAccuracy": "±3 m",       // 可选：精度说明；缺省按示例坐标展示
-  "collector": "taiyangxi",      // 可选：调查人 / 调查组
+  "collector": "唐雨馨",      // 可选：调查人 / 调查组
   "surveyDate": "2026-12-01",    // 可选：调查日期
   "photoVerified": false,        // 可选：照片是否已核验
   "verificationStatus": "待照片复核" // 可选：核验状态
@@ -308,8 +308,8 @@ pnpm run merge:exports submissions-export-2026-10-20.json submissions-export-202
 
 | 文件 | 内容 |
 |---|---|
-| `中区-taiyangxi-11块_含物种.json` | 11 个地块（`plotId / name / landuse / polygon / center / dominantSpecies / areaSize`），可在地图页「地块管理 → 导入」恢复 |
-| `植被调查-物种分布点_导入.json` | 26 条投稿记录（10 种植物，`collector=taiyangxi`），可在「上传投稿 → 导入 JSON」恢复 |
+| `中区-唐雨馨-11块_含物种.json` | 11 个地块（`plotId / name / landuse / polygon / center / dominantSpecies / areaSize`），可在地图页「地块管理 → 导入」恢复 |
+| `植被调查-物种分布点_导入.json` | 26 条投稿记录（10 种植物，`collector=唐雨馨`），可在「上传投稿 → 导入 JSON」恢复 |
 | `植被调查-导入_修正版_GCJ02.csv` | 批量导入表（26 行，列：物种 / 纬度 / 经度 / 备注 / 照片文件名 / 采集人） |
 | `植被调查-地块匹配表.csv` | 7 个采集点 L1–L7 与地块的对应关系及距边界距离 |
 | `植被调查-点位分布.png` | 采集点与地块对照示意图 |

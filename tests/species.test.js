@@ -120,13 +120,13 @@ describe('物种数据与筛选', () => {
       source: '实地调查',
       coordAccuracy: '地块中心坐标（采集点 L1）',
       plotId: 'Z-1',
-      collector: 'taiyangxi',
+      collector: '唐雨馨',
       surveyDate: '2026-12-01',
       photoVerified: false,
       verificationStatus: '待照片复核'
     })
     expect(survey.level.key).toBe('B')
-    expect(survey.collector).toBe('taiyangxi')
+    expect(survey.collector).toBe('唐雨馨')
     expect(survey.verificationStatus).toBe('待照片复核')
   })
 

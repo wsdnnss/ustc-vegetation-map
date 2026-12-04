@@ -27,6 +27,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm run validate:data
       - run: pnpm run build
         env:
           VITE_BASE_PATH: /ustc-vegetation-map/

@@ -104,6 +104,12 @@ for (const s of species) {
     if (p.source && !['实地调查', '示例坐标', '公开资料整理'].includes(p.source)) {
       warn(`${label} 的 source 未识别：${p.source}`)
     }
+    if (p.source === '实地调查') {
+      if (!p.collector) warn(`${label} 缺少调查人 collector`)
+      if (!p.surveyDate) warn(`${label} 缺少调查日期 surveyDate`)
+      if (!p.verificationStatus) warn(`${label} 缺少核验状态 verificationStatus`)
+      if (typeof p.photoVerified !== 'boolean') warn(`${label} 缺少照片核验标记 photoVerified`)
+    }
   })
 
   for (let i = 0; i < points.length; i += 1) {

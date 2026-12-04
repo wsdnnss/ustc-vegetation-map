@@ -9,7 +9,9 @@
     "build": "node scripts/copy-ort.mjs && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "validate:data": "node scripts/validate-data.mjs",
+    "stats": "node scripts/stats.mjs",
+    "check:docs": "node scripts/check-doc-stats.mjs",
+    "validate:data": "node scripts/validate-data.mjs && node scripts/check-doc-stats.mjs",
     "merge:exports": "node scripts/merge-exports.mjs"
   },
   "dependencies": {

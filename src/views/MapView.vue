@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="map-page">
     <div class="page-head">
       <div class="page-head-main">

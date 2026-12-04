@@ -1,4 +1,9 @@
-﻿import { buildLibraryIndex, rankLibraryCandidates, PLANT_CONFIDENCE_FLOOR } from './identify'
+﻿import {
+  buildLibraryIndex,
+  rankLibraryCandidates,
+  averageLogits,
+  PLANT_CONFIDENCE_FLOOR
+} from './identify'
 
 /**
  * 浏览器端本地植物识别：ONNX Runtime Web + iNaturalist 2021 模型。
@@ -193,29 +198,52 @@ function preprocess(source, size) {
 }
 
 /**
- * 识别一张图片。
- * @param {string|HTMLImageElement|HTMLCanvasElement|ImageBitmap} source 图片地址或可绘制对象
+ * 识别一张或多张图片（同一株植物的叶片 / 花朵 / 树皮等）。
+ * 多张图片会先分别推理，再对 logits 取平均，降低单张照片的偶然误差。
+ *
+ * @param {Array<string|HTMLImageElement|HTMLCanvasElement|ImageBitmap>|string} sources
  * @param {{ topK?: number }} options
- * @returns {Promise<{ candidates: Array, topConfidence: number, likelyPlant: boolean }>}
+ * @returns {Promise<{ candidates: Array, topConfidence: number, likelyPlant: boolean, imageCount: number, failedCount: number }>}
  */
-export async function recognizeImage(source, { topK = 5 } = {}) {
+export async function recognizeImages(sources, { topK = 5 } = {}) {
+  const images = (Array.isArray(sources) ? sources : [sources]).filter(Boolean)
+  if (!images.length) throw new Error('没有可识别的图片')
+
   const engine = await prepareModel()
-  const drawable = await toDrawable(source)
-  const size = engine.size
-  const tensor = new engine.ort.Tensor('float32', preprocess(drawable, size), [1, 3, size, size])
+  const logitsList = []
+  let failedCount = 0
 
-  const outputs = await engine.session.run({ input: tensor })
-  const logits = outputs.logits.data
+  for (const source of images) {
+    try {
+      const drawable = await toDrawable(source)
+      const size = engine.size
+      const tensor = new engine.ort.Tensor('float32', preprocess(drawable, size), [1, 3, size, size])
+      const outputs = await engine.session.run({ input: tensor })
+      logitsList.push(outputs.logits.data)
+    } catch (e) {
+      failedCount += 1
+    }
+  }
 
+  if (!logitsList.length) throw new Error('图片识别失败，请换一张更清晰的照片重试')
+
+  const merged = averageLogits(logitsList)
   if (!libraryIndex) libraryIndex = buildLibraryIndex()
-  const candidates = rankLibraryCandidates(logits, engine.classes, libraryIndex, { topK })
+  const candidates = rankLibraryCandidates(merged, engine.classes, libraryIndex, { topK })
   const topConfidence = candidates[0]?.confidence || 0
 
   return {
     candidates,
     topConfidence,
-    likelyPlant: topConfidence >= PLANT_CONFIDENCE_FLOOR
+    likelyPlant: topConfidence >= PLANT_CONFIDENCE_FLOOR,
+    imageCount: logitsList.length,
+    failedCount
   }
+}
+
+/** 兼容单图调用 */
+export async function recognizeImage(source, options) {
+  return recognizeImages([source], options)
 }
 
 /** 模型是否已在本次会话中加载完成（不代表已缓存到磁盘） */

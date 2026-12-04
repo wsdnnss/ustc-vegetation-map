@@ -12,6 +12,7 @@ const MAX_TEXT = 2000
 export const POSTS_KEY = 'ustc-veg-community-posts'
 export const SUBMISSIONS_KEY = 'ustc-veg-submissions'
 export const AUTHOR_KEY = 'ustc-veg-community-author'
+export const IDENTIFY_FEEDBACK_KEY = 'ustc-veg-identify-feedback'
 
 const EXT_BY_MIME = { png: 'png', jpg: 'jpg', jpeg: 'jpg', webp: 'webp' }
 const MIME_BY_EXT = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }
@@ -110,6 +111,24 @@ function normalizeSubmission(input) {
     note: text(src.note),
     collector: text(src.collector, 60),
     image: text(src.image, 500)
+  }
+}
+
+function normalizeIdentifyFeedback(input) {
+  const src = input && typeof input === 'object' ? input : {}
+  const confidence = Number(src.confidence)
+  return {
+    id: src.id ? text(src.id, 80) : makeId('fb'),
+    createdAt: src.createdAt ? text(src.createdAt, 40) : new Date().toISOString(),
+    feedback: src.feedback === 'correct' ? 'correct' : 'wrong',
+    speciesId: text(src.speciesId, 40),
+    name: text(src.name, 80),
+    latin: text(src.latin, 120),
+    confidence: Number.isFinite(confidence) ? Math.max(0, Math.min(1, confidence)) : 0,
+    match: text(src.match, 20),
+    rejected: Boolean(src.rejected),
+    reason: text(src.reason, 40),
+    imageCount: Math.max(1, Math.min(3, Math.round(Number(src.imageCount) || 1)))
   }
 }
 
@@ -396,6 +415,24 @@ export function createStore(options = {}) {
     sendJSON(res, 200, { ok: true, value: name })
   }
 
+  async function handleIdentifyFeedback(req, res, pathname) {
+    if (pathname !== '/api/identify-feedback' || req.method !== 'POST') {
+      sendJSON(res, 405, { ok: false, error: '仅支持 POST' })
+      return
+    }
+    const body = JSON.parse(await readBody(req))
+    // 客户端直接提交扁平记录；也兼容 { feedback: { ... } } 的包裹写法
+    const payload = body && typeof body.feedback === 'object' ? body.feedback : body
+    const record = normalizeIdentifyFeedback(payload)
+    const { items, result } = await updateList(IDENTIFY_FEEDBACK_KEY, (list) => {
+      list.push(record)
+      // 只保留最近 1000 条，避免云盘 JSON 无限增长
+      if (list.length > 1000) list.splice(0, list.length - 1000)
+      return record
+    })
+    sendJSON(res, 200, { ok: true, item: result, items })
+  }
+
   async function handle(req, res) {
     const url = new URL(req.url, 'http://localhost')
     const { pathname } = url
@@ -451,6 +488,10 @@ export function createStore(options = {}) {
       }
       if (pathname === '/api/author') {
         await handleAuthor(req, res)
+        return true
+      }
+      if (pathname === '/api/identify-feedback') {
+        await handleIdentifyFeedback(req, res, pathname)
         return true
       }
     } catch (err) {

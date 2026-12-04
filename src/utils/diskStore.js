@@ -4,7 +4,12 @@
  */
 const API = '/api'
 const AUTHOR_KEY = 'ustc-veg-community-author'
-const KEYS = ['ustc-veg-community-posts', AUTHOR_KEY, 'ustc-veg-submissions']
+const KEYS = [
+  'ustc-veg-community-posts',
+  AUTHOR_KEY,
+  'ustc-veg-submissions',
+  'ustc-veg-identify-feedback'
+]
 
 let status = { available: false, dir: '', file: '' }
 

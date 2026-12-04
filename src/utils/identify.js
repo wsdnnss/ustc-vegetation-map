@@ -168,3 +168,53 @@ export function confidenceLabel(p) {
 
 /** 最高候选概率过低时，提示可能不是植物或照片不够清晰 */
 export const PLANT_CONFIDENCE_FLOOR = 0.08
+
+/** 低于该置信度时不强行给出物种，显示「暂时无法确定」 */
+export const IDENTIFY_REJECT_FLOOR = 0.15
+
+/** 前两名差距小于该值时视为难以区分 */
+export const IDENTIFY_MARGIN_FLOOR = 0.03
+
+/** 只有同属参考且置信度低于该值时，不视为可确定到种 */
+export const IDENTIFY_GENUS_FLOOR = 0.25
+
+/**
+ * 合并多张照片的模型 logits：逐元素取平均。
+ * 多角度照片（叶片 / 花朵 / 树皮）可以降低单张照片的偶然误差。
+ */
+export function averageLogits(list) {
+  const valid = (Array.isArray(list) ? list : []).filter((x) => x && x.length > 0)
+  if (!valid.length) return null
+  const length = Math.min(...valid.map((x) => x.length))
+  const out = new Float32Array(length)
+  for (const arr of valid) {
+    for (let i = 0; i < length; i += 1) out[i] += arr[i]
+  }
+  for (let i = 0; i < length; i += 1) out[i] /= valid.length
+  return out
+}
+
+/**
+ * 判断识别结果是否应该拒识。
+ * 拒识不代表没有候选，而是提示用户「模型没有把握」，避免把低置信度候选当成结论。
+ */
+export function assessIdentifyResult(candidates, { imageCount = 1 } = {}) {
+  const list = Array.isArray(candidates) ? candidates.filter(Boolean) : []
+  const top = list[0] || null
+  const second = list[1] || null
+  if (!top) {
+    return { rejected: true, reason: 'no-candidate', top: null, second: null, margin: 0, imageCount }
+  }
+
+  const margin = Math.max(0, top.confidence - (second?.confidence || 0))
+  if (top.confidence < IDENTIFY_REJECT_FLOOR) {
+    return { rejected: true, reason: 'low-confidence', top, second, margin, imageCount }
+  }
+  if (top.match === 'genus' && top.confidence < IDENTIFY_GENUS_FLOOR) {
+    return { rejected: true, reason: 'genus-only', top, second, margin, imageCount }
+  }
+  if (second && margin < IDENTIFY_MARGIN_FLOOR) {
+    return { rejected: true, reason: 'ambiguous', top, second, margin, imageCount }
+  }
+  return { rejected: false, reason: '', top, second, margin, imageCount }
+}

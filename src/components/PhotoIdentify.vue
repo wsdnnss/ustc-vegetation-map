@@ -9,13 +9,37 @@
         照片只在本机识别，不会上传。首次使用需下载约 43 MB 模型，之后可离线使用。
       </p>
 
+      <div class="shots" aria-label="用于识别的照片">
+        <figure class="shot main">
+          <img :src="image" alt="主图" />
+          <figcaption>主图</figcaption>
+        </figure>
+        <figure v-for="(item, index) in extraImages" :key="item.id" class="shot">
+          <img :src="item.src" :alt="`辅助图 ${index + 1}`" />
+          <button
+            type="button"
+            class="shot-remove"
+            :aria-label="`移除辅助图 ${index + 1}`"
+            @click="removeExtra(index)"
+          >
+            ×
+          </button>
+          <figcaption>辅助 {{ index + 1 }}</figcaption>
+        </figure>
+        <label v-if="allImages.length < MAX_IMAGES" class="shot-add">
+          <input type="file" accept="image/*" multiple @change="onAddImages" />
+          <b>+ 添加辅助图</b>
+          <small>叶片 / 花朵 / 树皮，最多 {{ MAX_IMAGES }} 张</small>
+        </label>
+      </div>
+
       <button
         v-if="status === 'idle' || status === 'error'"
         type="button"
         class="btn btn-primary run"
         @click="run"
       >
-        识别这张照片
+        {{ runLabel }}
       </button>
 
       <div v-if="status === 'loading'" class="progress" role="status" aria-live="polite">
@@ -31,7 +55,7 @@
 
       <p v-if="status === 'running'" class="progress-text" role="status" aria-live="polite">
         <span class="spinner" aria-hidden="true" />
-        正在识别…
+        正在识别<template v-if="allImages.length > 1">（合并 {{ allImages.length }} 张照片）</template>…
       </p>
 
       <p v-if="status === 'error'" class="err" role="alert">{{ errorText }}</p>
@@ -40,7 +64,7 @@
         <div class="result-head">
           <h4>
             识别结果
-            <small>本地模型 · 仅物种库 229 种</small>
+            <small>本地模型 · {{ result.imageCount || 1 }} 张照片 · 仅物种库 229 种</small>
           </h4>
           <button type="button" class="again" @click="run">
             <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
@@ -57,11 +81,22 @@
           </button>
         </div>
 
-        <p v-if="!result.likelyPlant" class="warn">
+        <p v-if="result.failedCount" class="warn">
+          有 {{ result.failedCount }} 张照片识别失败，已使用其余 {{ result.imageCount }} 张的合并结果。
+        </p>
+
+        <div v-if="assessment?.rejected" class="reject" role="status">
+          <b>暂时无法确定</b>
+          <p>{{ rejectText }}</p>
+          <small>
+            可以换一张更清晰的照片，或补充叶片 / 花朵 / 树皮照片后重新识别；也可以在下方向候选里手动选择。
+          </small>
+        </div>
+        <p v-else-if="!result.likelyPlant" class="warn">
           没有识别到明显的植物主体，可能是照片不清晰或主体不是植物。下面是模型给出的最接近候选。
         </p>
 
-        <template v-if="top">
+        <template v-if="top && !assessment?.rejected">
           <article class="hero" :class="`tone-${tone(top.confidence)}`">
             <div class="hero-main">
               <span class="hero-badge">{{ topBadge }}</span>
@@ -93,18 +128,22 @@
               <i :style="{ '--w': `${barWidth(top.confidence)}%` }" />
             </div>
           </article>
+        </template>
 
-          <template v-if="rest.length">
-            <p class="others-title">其他可能</p>
+        <template v-if="result.candidates.length">
+          <template v-if="otherCandidates.length">
+            <p class="others-title">
+              {{ assessment?.rejected ? '最接近的候选（仅供参考）' : '其他可能' }}
+            </p>
             <ul class="cands">
               <li
-                v-for="(c, i) in rest"
+                v-for="(c, i) in otherCandidates"
                 :key="`${c.speciesId}-${c.latin}-${i}`"
                 class="cand"
                 :class="`tone-${tone(c.confidence)}`"
               >
                 <div class="cand-head">
-                  <span class="rank">{{ i + 2 }}</span>
+                  <span class="rank">{{ rankOf(i) }}</span>
                   <span class="name">
                     <b>{{ c.nameCn || c.latin }}</b>
                     <em v-if="c.nameCn">{{ c.latin }}</em>
@@ -138,8 +177,32 @@
           物种库 229 种里没有匹配到候选（该照片可能是库外植物，或主体不够清晰）。可以换一张更近的照片，或在「上传投稿」里手动填写物种。
         </p>
 
+        <div class="feedback">
+          <p>这次识别结果准确吗？</p>
+          <div class="feedback-actions">
+            <button
+              type="button"
+              :class="{ active: feedback === 'correct' }"
+              :aria-pressed="feedback === 'correct'"
+              @click="submitFeedback('correct')"
+            >
+              识别正确
+            </button>
+            <button
+              type="button"
+              :class="{ active: feedback === 'wrong' }"
+              :aria-pressed="feedback === 'wrong'"
+              @click="submitFeedback('wrong')"
+            >
+              识别错误
+            </button>
+            <span v-if="feedbackSaved" class="muted">已记录，谢谢反馈</span>
+          </div>
+          <small>反馈优先写入本机数据服务，未启动服务时保存在浏览器本地；不会上传照片。</small>
+        </div>
+
         <p class="disclaimer">
-          结果只在物种库 229 种内排序：与模型类别同名或同属的物种才会入选，同属参考会按比例折减，不代表确定结论。
+          结果只在物种库 229 种内排序：与模型类别同名或同属的物种才会入选，同属参考会按比例折减；置信度不足或前两名过于接近时会显示「暂时无法确定」，不代表确定结论。
         </p>
       </div>
     </template>
@@ -148,8 +211,12 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { confidenceLabel } from '@/utils/identify'
-import { prepareModel, recognizeImage } from '@/utils/recognition'
+import { assessIdentifyResult, confidenceLabel } from '@/utils/identify'
+import { prepareModel, recognizeImages } from '@/utils/recognition'
+import { fileToResizedDataURL } from '@/utils/image'
+import { saveIdentifyFeedback } from '@/utils/identifyFeedback'
+
+const MAX_IMAGES = 3
 
 const props = defineProps({
   image: { type: String, default: '' },
@@ -167,13 +234,49 @@ const fromCache = ref(false)
 const caching = ref(false)
 const errorText = ref('')
 const result = ref(null)
+const extraImages = ref([])
+const feedback = ref('')
+const feedbackSaved = ref(false)
 
 const percent = computed(() => Math.min(100, Math.round(progress.value * 100)))
 const loadedMb = computed(() => (loadedBytes.value / 1048576).toFixed(1))
 const totalMb = computed(() => (totalBytes.value ? (totalBytes.value / 1048576).toFixed(1) : ''))
 
+const allImages = computed(() =>
+  [props.image, ...extraImages.value.map((item) => item.src)].filter(Boolean)
+)
+const runLabel = computed(() =>
+  allImages.value.length > 1 ? `合并识别 ${allImages.value.length} 张照片` : '识别这张照片'
+)
+
 const top = computed(() => result.value?.candidates?.[0] || null)
 const rest = computed(() => result.value?.candidates?.slice(1) || [])
+const assessment = computed(() =>
+  result.value
+    ? assessIdentifyResult(result.value.candidates, { imageCount: result.value.imageCount })
+    : null
+)
+const otherCandidates = computed(() =>
+  assessment.value?.rejected ? result.value?.candidates || [] : rest.value
+)
+const rejectText = computed(() => {
+  if (!assessment.value?.rejected) return ''
+  const reason = assessment.value.reason
+  const candidate = assessment.value.top
+  if (reason === 'no-candidate') {
+    return '物种库 229 种里没有匹配到候选，可能是库外植物，或照片主体不够清晰。'
+  }
+  if (reason === 'low-confidence') {
+    return `最高候选的置信度只有 ${pct(candidate.confidence)}，模型没有足够把握。`
+  }
+  if (reason === 'genus-only') {
+    return `只找到同属参考（${candidate.nameCn || candidate.latin}），无法确定到具体物种。`
+  }
+  if (reason === 'ambiguous') {
+    return `前两名候选（${candidate.nameCn || candidate.latin} 等）置信度接近，模型难以区分。`
+  }
+  return '模型无法给出可靠结论。'
+})
 const topBadge = computed(() => {
   if (!top.value) return ''
   if (top.value.match === 'genus') return '库内同属参考'
@@ -195,15 +298,26 @@ function tone(v) {
   return 'low'
 }
 
-function reset() {
+function rankOf(index) {
+  return assessment.value?.rejected ? index + 1 : index + 2
+}
+
+function invalidate() {
   status.value = 'idle'
+  result.value = null
+  errorText.value = ''
+  feedback.value = ''
+  feedbackSaved.value = false
+}
+
+function reset() {
+  invalidate()
   progress.value = 0
   loadedBytes.value = 0
   totalBytes.value = 0
-  errorText.value = ''
-  result.value = null
   fromCache.value = false
   caching.value = false
+  extraImages.value = []
 }
 
 watch(
@@ -211,10 +325,42 @@ watch(
   () => reset()
 )
 
+async function onAddImages(event) {
+  const input = event.target
+  const files = Array.from(input.files || [])
+  const remain = MAX_IMAGES - allImages.value.length
+  if (remain <= 0) {
+    input.value = ''
+    return
+  }
+  errorText.value = ''
+  for (const file of files.slice(0, remain)) {
+    try {
+      const src = await fileToResizedDataURL(file, { maxWidth: 640, quality: 0.8 })
+      extraImages.value.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        src,
+        name: file.name
+      })
+    } catch (err) {
+      errorText.value = err?.message || '辅助图读取失败'
+    }
+  }
+  input.value = ''
+  invalidate()
+}
+
+function removeExtra(index) {
+  extraImages.value.splice(index, 1)
+  invalidate()
+}
+
 async function run() {
-  if (!props.image || status.value === 'loading' || status.value === 'running') return
+  if (!allImages.value.length || status.value === 'loading' || status.value === 'running') return
   errorText.value = ''
   result.value = null
+  feedback.value = ''
+  feedbackSaved.value = false
   fromCache.value = false
   caching.value = false
   progress.value = 0
@@ -234,12 +380,29 @@ async function run() {
     status.value = 'running'
     // 用 setTimeout 让出一帧：后台标签页里 requestAnimationFrame 不会触发，会一直卡在“正在识别”
     await new Promise((resolve) => setTimeout(resolve, 16))
-    result.value = await recognizeImage(props.image)
+    result.value = await recognizeImages(allImages.value)
     status.value = 'done'
   } catch (err) {
     status.value = 'error'
     errorText.value = err?.message || '识别失败，请重试'
   }
+}
+
+async function submitFeedback(value) {
+  feedback.value = value
+  const candidate = top.value
+  await saveIdentifyFeedback({
+    feedback: value,
+    speciesId: candidate?.speciesId || '',
+    name: candidate?.nameCn || '',
+    latin: candidate?.latin || '',
+    confidence: candidate?.confidence || 0,
+    match: candidate?.match || '',
+    rejected: Boolean(assessment.value?.rejected),
+    reason: assessment.value?.reason || '',
+    imageCount: result.value?.imageCount || allImages.value.length || 1
+  })
+  feedbackSaved.value = true
 }
 
 function choose(c) {
@@ -277,6 +440,171 @@ function choose(c) {
 .run {
   min-height: 42px;
   padding: 0 18px;
+}
+
+/* ---------- 多图识别 ---------- */
+.shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.shot {
+  position: relative;
+  width: 76px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+}
+
+.shot figcaption {
+  padding: 3px 5px;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.shot-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 35, 28, 0.66);
+  color: #fff;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.shot-add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 118px;
+  min-height: 84px;
+  padding: 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--green-700);
+  cursor: pointer;
+  text-align: center;
+}
+
+.shot-add:hover {
+  border-color: var(--green-300);
+  background: #fff;
+}
+
+.shot-add input {
+  display: none;
+}
+
+.shot-add b {
+  font-size: 12px;
+}
+
+.shot-add small {
+  margin-top: 3px;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* ---------- 拒识提示 ---------- */
+.reject {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #e5c9a5;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffaf1, #fdf1df);
+}
+
+.reject b {
+  display: block;
+  margin-bottom: 4px;
+  color: #9a5d12;
+  font-size: 14.5px;
+}
+
+.reject p {
+  margin: 0 0 5px;
+  color: #7c5317;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.reject small {
+  color: #8a6a3d;
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* ---------- 人工反馈 ---------- */
+.feedback {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.feedback > p {
+  margin: 0 0 8px;
+  color: var(--ink-strong);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.feedback-actions button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.feedback-actions button:hover {
+  border-color: var(--green-300);
+  color: var(--green-700);
+}
+
+.feedback-actions button.active {
+  border-color: var(--green-500);
+  background: var(--green-050);
+  color: var(--green-700);
+}
+
+.feedback > small {
+  display: block;
+  margin-top: 7px;
+  color: var(--ink-soft);
+  font-size: 11px;
 }
 
 .progress p,

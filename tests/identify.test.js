@@ -1,5 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest'
 import {
+  assessIdentifyResult,
+  averageLogits,
   buildLibraryIndex,
   confidenceLabel,
   GENUS_DISCOUNT,
@@ -112,5 +114,45 @@ describe('置信度文案', () => {
     expect(confidenceLabel(0.8)).toBe('较有把握')
     expect(confidenceLabel(0.3)).toBe('可能')
     expect(confidenceLabel(0.05)).toBe('仅供参考')
+  })
+})
+
+describe('识别拒识与多图合并', () => {
+  const cand = (name, confidence, match = 'name') => ({ nameCn: name, confidence, match })
+
+  it('置信度足够且领先时正常返回', () => {
+    const result = assessIdentifyResult([cand('香樟', 0.62), cand('广玉兰', 0.2)])
+    expect(result.rejected).toBe(false)
+    expect(result.reason).toBe('')
+  })
+
+  it('最高置信度低于 15% 时拒识', () => {
+    const result = assessIdentifyResult([cand('香樟', 0.12), cand('广玉兰', 0.08)])
+    expect(result.rejected).toBe(true)
+    expect(result.reason).toBe('low-confidence')
+  })
+
+  it('只有低分同属参考时拒识', () => {
+    const result = assessIdentifyResult([cand('白玉兰', 0.2, 'genus'), cand('广玉兰', 0.01)])
+    expect(result.rejected).toBe(true)
+    expect(result.reason).toBe('genus-only')
+  })
+
+  it('前两名过于接近时拒识', () => {
+    const result = assessIdentifyResult([cand('香樟', 0.3), cand('广玉兰', 0.29)])
+    expect(result.rejected).toBe(true)
+    expect(result.reason).toBe('ambiguous')
+  })
+
+  it('没有候选时拒识', () => {
+    expect(assessIdentifyResult([]).reason).toBe('no-candidate')
+  })
+
+  it('多图 logits 逐元素取平均', () => {
+    const merged = averageLogits([
+      new Float32Array([1, 3, 5]),
+      new Float32Array([3, 3, 1])
+    ])
+    expect(Array.from(merged)).toEqual([2, 3, 3])
   })
 })

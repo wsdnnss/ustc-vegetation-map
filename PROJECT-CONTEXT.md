@@ -61,8 +61,10 @@ E:\ustc-vegetation-map\
 ├─ scripts/validate-data.mjs    物种数据校验
 ├─ scripts/merge-exports.mjs    合并多人导出的投稿 JSON
 ├─ scripts/copy-ort.mjs         构建/开发前复制 onnxruntime-web 的 wasm 运行时到 public/ort（该目录已 gitignore）
+├─ scripts/stats.mjs            从 species.json 统计物种 / 点位 / 数据等级
+├─ scripts/check-doc-stats.mjs  校验 README、PROJECT-CONTEXT 的统计数字
 ├─ public/models/plant/         本地识别模型 inat21-resnet50-int8.onnx（约 43 MB）+ inat21-plants.json（4271 个植物类别）
-├─ tests/                       Vitest 单元测试（coord / table / species）
+├─ tests/                       Vitest 单元测试（coord / table / species / plots / identify / stats）
 ├─ vitest.config.js
 ├─ README.md                    面向使用者的使用指南
 ├─ PROJECT-CONTEXT.md           本文档（面向 AI 的交接说明）
@@ -74,7 +76,7 @@ E:\ustc-vegetation-map\
 ├─ dist/                        构建产物
 └─ src/
    ├─ main.js / App.vue / style.css        入口与全局样式（含 CSS 变量主题色）
-   ├─ router/index.js                      6 条路由 + 兜底重定向 + 动态标题
+   ├─ router/index.js                      9 条路由 + 兜底重定向 + 动态标题
    ├─ components/
    │  ├─ AppHeader.vue                     顶部导航（高亮当前路由）
    │  ├─ SearchSuggest.vue                 搜索联想
@@ -86,6 +88,8 @@ E:\ustc-vegetation-map\
    │  ├─ MapView.vue                       分布地图（主页面）
    │  ├─ SpeciesListView.vue               物种库（229 种 + 5 个筛选器）
    │  ├─ SpeciesDetailView.vue             物种详情（含数据分级提示 / 迷你地图）
+   │  ├─ SeasonView.vue                    季节专题（按月查看观花 / 观果清单）
+   │  ├─ CommunityView.vue                 植物社区（广场 / 分布点讨论）
    │  ├─ IdentifyView.vue                  拍照识树（选图 → 本地识别 → 带入投稿）
    │  ├─ UploadView.vue                    上传投稿（照片 + 可选本地识别 + 选点 + 导出/导入 JSON）
    │  ├─ BatchImportView.vue               批量导入（CSV / Excel + 批量照片）
@@ -99,6 +103,7 @@ E:\ustc-vegetation-map\
       ├─ community.js                      社区帖子读写
       ├─ diskStore.js                      数据服务客户端 / 缓存 / 历史数据迁移
       ├─ identify.js                       识别候选 → 物种库匹配、置信度分级（纯函数，已覆盖单测）
+      ├─ identifyFeedback.js               识别结果人工反馈（数据服务优先，失败回退 localStorage）
       ├─ recognition.js                    ONNX Runtime Web 加载、IndexedDB 模型缓存、图片预处理与推理
       ├─ image.js                          图片压缩 + 占位图 URL
       └─ table.js                          表格解析（CSV / xlsx）+ 模板下载
@@ -192,6 +197,7 @@ E:\ustc-vegetation-map\
 |---|---|---|
 | `/` | 分布地图 | marker、**科/花期/关键词**筛选、**3 个底图**（天地图影像 / 天地图矢量 / 高德标准；无 Key 时仅高德标准）、18 级起显示物种名称、地图限制 18 级、勾选显示"我的投稿"（橙色）、统计「N 个分布点 / M 个已定位物种」；切换底图自动换算 GCJ-02 ↔ WGS-84；**手动框选**（矩形 / 多边形）统计范围内物种并保存为地块 |
 | `/#/species` | 物种库 | 229 种（已记录 25 / 待核实 204）；**搜索（中文名/学名/别名/识别特征）+ 科 + 花期 + 类别 + 状态** 5 个筛选；已记录排前；待核实卡片右上角橙色徽章 |
+| `/#/season` | 季节专题 | 12 个月份切换，按「观花 / 观果」查看当月物候清单，可一键跳回地图查看当月分布 |
 | `/#/community` | 植物社区 | 社区广场 / 分布点讨论；发帖支持最多 3 张照片与纯图片帖；大图预览（Esc 关闭）；数据写入科大云盘 |
 | `/#/species/:id` | 物种详情 | 科/属/习性/花期/果期/标签/描述 + **别名 / 识别特征 / 学名来源（图鉴分区）** + 分布点列表 + 迷你地图；**无点位时显示"尚未在校园内定位"提示**；底部标注参考书目 |
 | `/#/identify` | 拍照识树 | 拍照 / 选图 + 最多 2 张辅助图 → 本地 ONNX 模型合并识别（Top-5 候选 + 置信度）；低置信度 / 同属参考 / 前两名接近时显示「暂时无法确定」；支持「识别正确 / 错误」本地反馈 → 可带照片与物种跳到投稿页；模型首次下载约 43 MB，存 IndexedDB，之后离线可用 |

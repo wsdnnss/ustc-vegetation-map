@@ -64,7 +64,7 @@
         <div class="result-head">
           <h4>
             识别结果
-            <small>本地模型 · {{ result.imageCount || 1 }} 张照片 · 仅物种库 229 种</small>
+            <small>本地模型 · {{ result.imageCount || 1 }} 张照片 · 仅物种库 235 种</small>
           </h4>
           <button type="button" class="again" @click="run">
             <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true">
@@ -174,7 +174,7 @@
         </template>
 
         <p v-else class="warn">
-          物种库 229 种里没有匹配到候选（该照片可能是库外植物，或主体不够清晰）。可以换一张更近的照片，或在「上传投稿」里手动填写物种。
+          物种库 235 种里没有匹配到候选（该照片可能是库外植物，或主体不够清晰）。可以换一张更近的照片，或在「上传投稿」里手动填写物种。
         </p>
 
         <div class="feedback">
@@ -202,7 +202,7 @@
         </div>
 
         <p class="disclaimer">
-          结果只在物种库 229 种内排序：与模型类别同名或同属的物种才会入选，同属参考会按比例折减；置信度不足或前两名过于接近时会显示「暂时无法确定」，不代表确定结论。
+          结果只在物种库 235 种内排序：与模型类别同名或同属的物种才会入选，同属参考会按比例折减；置信度不足或前两名过于接近时会显示「暂时无法确定」，不代表确定结论。
         </p>
       </div>
     </template>
@@ -264,7 +264,7 @@ const rejectText = computed(() => {
   const reason = assessment.value.reason
   const candidate = assessment.value.top
   if (reason === 'no-candidate') {
-    return '物种库 229 种里没有匹配到候选，可能是库外植物，或照片主体不够清晰。'
+    return '物种库 235 种里没有匹配到候选，可能是库外植物，或照片主体不够清晰。'
   }
   if (reason === 'low-confidence') {
     return `最高候选的置信度只有 ${pct(candidate.confidence)}，模型没有足够把握。`
